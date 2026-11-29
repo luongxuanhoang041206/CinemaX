@@ -1,7 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using BookingTicket.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookingTicket.Infrastructure.Persistence
 {
@@ -11,5 +9,8 @@ namespace BookingTicket.Infrastructure.Persistence
         {
 
         }
+
+        // Bảng Movies -> EF Core map sang entity Movie ở Domain.
+        public DbSet<Movie> Movies => Set<Movie>();
     }
 }

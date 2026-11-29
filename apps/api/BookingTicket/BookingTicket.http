@@ -4,3 +4,9 @@ GET {{BookingTicket_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+# Luồng mới: lấy 1 phim qua đủ 4 layer (Controller -> Application -> Infrastructure -> Domain)
+GET {{BookingTicket_HostAddress}}/api/movies/1
+Accept: application/json
+
+###
