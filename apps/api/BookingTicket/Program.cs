@@ -1,53 +1,66 @@
 using BookingTicket.Application.Abstractions;
+using BookingTicket.Application.Cinemas;
+using BookingTicket.Application.Common;
+using BookingTicket.Application.Fnb;
+using BookingTicket.Application.Genres;
 using BookingTicket.Application.Movies;
-using BookingTicket.Domain.Entities;
-using BookingTicket.Infrastructure.Persistence;
+using BookingTicket.Application.Rooms;
 using BookingTicket.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
+using ScaffoldedDbContext = BookingTicket.Infrastructure.Persistence.Scaffolded.AppDbContext;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Demo: mặc định dùng InMemory để chạy luồng get film ngay, không cần SQL Server.
-// Đổi "UseInMemoryDatabase": false trong appsettings.json để dùng SQL Server thật.
-var useInMemory = builder.Configuration.GetValue<bool>("UseInMemoryDatabase", true);
-builder.Services.AddDbContext<AppDbContext>(options =>
-{
-    if (useInMemory)
-        options.UseInMemoryDatabase("MovieBookingDemo");
-    else
-        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
-// Add services to the container.
+builder.Services.AddDbContext<ScaffoldedDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Composition Root: API chọn implementation cụ thể cho interface của Application.
+// Composition Root: đăng ký repository & handler theo từng module nghiệp vụ.
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
-builder.Services.AddScoped<GetMovieQueryHandler>();
+builder.Services.AddScoped<MovieHandler>();
+
+builder.Services.AddScoped<IGenreRepository, GenreRepository>();
+builder.Services.AddScoped<GenreHandler>();
+
+builder.Services.AddScoped<ICinemaRepository, CinemaRepository>();
+builder.Services.AddScoped<CinemaHandler>();
+
+builder.Services.AddScoped<IRoomRepository, RoomRepository>();
+builder.Services.AddScoped<RoomHandler>();
+
+builder.Services.AddScoped<IFnbRepository, FnbRepository>();
+builder.Services.AddScoped<FnbHandler>();
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Demo/learning: tạo bảng + 1 phim mẫu nếu DB chưa có (không dùng cho production).
-using (var scope = app.Services.CreateScope())
+app.Use(async (context, next) =>
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
-
-    if (!db.Movies.Any())
+    try
     {
-        db.Movies.Add(new Movie
-        {
-            Title = "Inception",
-            Year = 2010,
-            Director = "Christopher Nolan"
-        });
-        db.SaveChanges();
+        await next();
     }
-}
+    catch (AppNotFoundException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (AppConflictException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status409Conflict;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (AppValidationException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+});
 
-app.MapGet("/api/health/database", async (AppDbContext db) =>
+app.MapGet("/api/health/database", async (ScaffoldedDbContext db) =>
 {
     try
     {
@@ -63,7 +76,6 @@ app.MapGet("/api/health/database", async (AppDbContext db) =>
     }
 });
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
