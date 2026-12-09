@@ -1,6 +1,9 @@
-using BookingTicket.Application.Abstractions;
-using BookingTicket.Application.Common;
-using BookingTicket.Application.Movies;
+using BookingTicket.Application.Abstractions.Persistence;
+using BookingTicket.Application.Features.Admin.Movies;
+using BookingTicket.Application.Features.Shared.Common;
+using BookingTicket.Application.Features.Shared.Contracts;
+using BookingTicket.Domain.Enums;
+using BookingTicket.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using GenreEntity = BookingTicket.Infrastructure.Entities.Scaffolded.Genre;
 using MovieEntity = BookingTicket.Infrastructure.Entities.Scaffolded.Movie;
@@ -10,11 +13,6 @@ namespace BookingTicket.Infrastructure.Persistence.Repositories;
 
 public sealed class MovieRepository(ScaffoldedDbContext db) : IMovieRepository
 {
-    private static readonly HashSet<string> AllowedStatuses = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "NowShowing", "ComingSoon", "Ended"
-    };
-
     public async Task<PageResult<MovieDto>> ListAsync(
         string? search,
         string? status,
@@ -78,10 +76,10 @@ public sealed class MovieRepository(ScaffoldedDbContext db) : IMovieRepository
 
     public async Task<MovieDto> CreateAsync(MovieRequest request, CancellationToken ct = default)
     {
-        ValidateRequest(request);
+        var normalizedStatus = ValidateAndNormalizeStatus(request);
 
         var entity = new MovieEntity();
-        CopyFields(entity, request);
+        CopyFields(entity, request, normalizedStatus);
         await ApplyGenresAsync(entity, request.GenreIds, ct);
 
         db.Movies.Add(entity);
@@ -92,7 +90,7 @@ public sealed class MovieRepository(ScaffoldedDbContext db) : IMovieRepository
 
     public async Task<MovieDto?> UpdateAsync(int id, MovieRequest request, CancellationToken ct = default)
     {
-        ValidateRequest(request);
+        var normalizedStatus = ValidateAndNormalizeStatus(request);
 
         var entity = await db.Movies
             .Include(x => x.Genres)
@@ -100,7 +98,7 @@ public sealed class MovieRepository(ScaffoldedDbContext db) : IMovieRepository
 
         if (entity is null) return null;
 
-        CopyFields(entity, request);
+        CopyFields(entity, request, normalizedStatus);
         await ApplyGenresAsync(entity, request.GenreIds, ct);
         entity.UpdatedAt = DateTime.UtcNow;
 
@@ -153,9 +151,10 @@ public sealed class MovieRepository(ScaffoldedDbContext db) : IMovieRepository
         }
     }
 
-    private static void ValidateRequest(MovieRequest request)
+    private static string ValidateAndNormalizeStatus(MovieRequest request)
     {
-        if (!AllowedStatuses.Contains(request.Status.Trim()))
+        var normalizedStatus = MovieStatus.Normalize(request.Status);
+        if (normalizedStatus is null)
         {
             throw new AppValidationException("Status phải là một trong các giá trị: NowShowing, ComingSoon, Ended.");
         }
@@ -164,9 +163,11 @@ public sealed class MovieRepository(ScaffoldedDbContext db) : IMovieRepository
         {
             throw new AppValidationException("EndDate không được nhỏ hơn ReleaseDate.");
         }
+
+        return normalizedStatus;
     }
 
-    private static void CopyFields(MovieEntity target, MovieRequest source)
+    private static void CopyFields(MovieEntity target, MovieRequest source, string normalizedStatus)
     {
         target.Title = source.Title.Trim();
         target.Description = source.Description;
@@ -179,7 +180,7 @@ public sealed class MovieRepository(ScaffoldedDbContext db) : IMovieRepository
         target.Actors = source.Actors;
         target.Language = source.Language;
         target.AgeRating = source.AgeRating.Trim();
-        target.Status = AllowedStatuses.First(s => string.Equals(s, source.Status.Trim(), StringComparison.OrdinalIgnoreCase));
+        target.Status = normalizedStatus;
     }
 
     private static MovieDto ToDto(MovieEntity entity)

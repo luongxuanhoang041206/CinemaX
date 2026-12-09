@@ -1,6 +1,8 @@
-using BookingTicket.Application.Abstractions;
-using BookingTicket.Application.Cinemas;
-using BookingTicket.Application.Common;
+using BookingTicket.Application.Abstractions.Persistence;
+using BookingTicket.Application.Features.Admin.Cinemas;
+using BookingTicket.Application.Features.Shared.Common;
+using BookingTicket.Application.Features.Shared.Contracts;
+using BookingTicket.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using CinemaEntity = BookingTicket.Infrastructure.Entities.Scaffolded.Cinema;
 using ScaffoldedDbContext = BookingTicket.Infrastructure.Persistence.Scaffolded.AppDbContext;

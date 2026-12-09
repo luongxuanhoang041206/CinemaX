@@ -1,6 +1,7 @@
-using BookingTicket.Application.Abstractions;
-using BookingTicket.Application.Common;
-using BookingTicket.Application.Fnb;
+using BookingTicket.Application.Abstractions.Persistence;
+using BookingTicket.Application.Features.Admin.Fnb;
+using BookingTicket.Application.Features.Shared.Contracts;
+using BookingTicket.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using ComboDetailEntity = BookingTicket.Infrastructure.Entities.Scaffolded.ComboDetail;
 using ComboEntity = BookingTicket.Infrastructure.Entities.Scaffolded.Combo;

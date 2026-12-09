@@ -1,6 +1,7 @@
-using BookingTicket.Application.Abstractions;
-using BookingTicket.Application.Common;
-using BookingTicket.Application.Genres;
+using BookingTicket.Application.Abstractions.Persistence;
+using BookingTicket.Application.Features.Admin.Genres;
+using BookingTicket.Application.Features.Shared.Contracts;
+using BookingTicket.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using GenreEntity = BookingTicket.Infrastructure.Entities.Scaffolded.Genre;
 using ScaffoldedDbContext = BookingTicket.Infrastructure.Persistence.Scaffolded.AppDbContext;

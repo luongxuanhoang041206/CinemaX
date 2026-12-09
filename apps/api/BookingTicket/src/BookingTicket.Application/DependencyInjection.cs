@@ -1,0 +1,42 @@
+using BookingTicket.Application.Features.Admin.Cinemas;
+using BookingTicket.Application.Features.Admin.Fnb;
+using BookingTicket.Application.Features.Admin.Genres;
+using BookingTicket.Application.Features.Admin.Movies;
+using BookingTicket.Application.Features.Admin.Rooms;
+using BookingTicket.Application.Features.Client.Cinemas;
+using BookingTicket.Application.Features.Client.Fnb;
+using BookingTicket.Application.Features.Client.Movies;
+using BookingTicket.Application.Features.Shared.Authentication.Commands.ForgotPassword;
+using BookingTicket.Application.Features.Shared.Authentication.Commands.Login;
+using BookingTicket.Application.Features.Shared.Authentication.Commands.Register;
+using BookingTicket.Application.Features.Shared.Authentication.Commands.ResetPassword;
+using BookingTicket.Application.Features.Shared.Authentication.Queries.GetMe;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BookingTicket.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        // Admin handlers
+        services.AddScoped<AdminMovieHandler>();
+        services.AddScoped<AdminGenreHandler>();
+        services.AddScoped<AdminCinemaHandler>();
+        services.AddScoped<AdminRoomHandler>();
+        services.AddScoped<AdminFnbHandler>();
+
+        // Client handlers
+        services.AddScoped<ClientMovieHandler>();
+        services.AddScoped<ClientCinemaHandler>();
+        services.AddScoped<ClientFnbHandler>();
+
+        services.AddScoped<LoginHandler>();
+        services.AddScoped<RegisterHandler>();
+        services.AddScoped<ForgotPasswordHandler>();
+        services.AddScoped<ResetPasswordHandler>();
+        services.AddScoped<GetMeHandler>();
+
+        return services;
+    }
+}

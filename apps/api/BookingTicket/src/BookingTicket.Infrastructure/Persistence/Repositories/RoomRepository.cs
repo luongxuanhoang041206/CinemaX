@@ -1,6 +1,6 @@
-using BookingTicket.Application.Abstractions;
-using BookingTicket.Application.Common;
-using BookingTicket.Application.Rooms;
+using BookingTicket.Application.Abstractions.Persistence;
+using BookingTicket.Application.Features.Admin.Rooms;
+using BookingTicket.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using RoomEntity = BookingTicket.Infrastructure.Entities.Scaffolded.Room;
 using ScaffoldedDbContext = BookingTicket.Infrastructure.Persistence.Scaffolded.AppDbContext;
