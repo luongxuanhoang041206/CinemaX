@@ -19,9 +19,13 @@ public partial class ShowtimeSeat
 
     public byte[] RowVersion { get; set; } = null!;
 
+    public int? HeldByUserId { get; set; }
+
     public virtual Booking? Booking { get; set; }
 
     public virtual ICollection<BookingDetail> BookingDetails { get; set; } = new List<BookingDetail>();
+
+    public virtual User? HeldByUser { get; set; }
 
     public virtual Seat Seat { get; set; } = null!;
 

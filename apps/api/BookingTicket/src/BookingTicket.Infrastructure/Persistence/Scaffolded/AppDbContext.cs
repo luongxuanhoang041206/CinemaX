@@ -46,6 +46,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Review> Reviews { get; set; }
 
+    public virtual DbSet<RevokedAccessToken> RevokedAccessTokens { get; set; }
+
     public virtual DbSet<Room> Rooms { get; set; }
 
     public virtual DbSet<Seat> Seats { get; set; }
@@ -448,6 +450,15 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("FK_Reviews_Users");
         });
 
+        modelBuilder.Entity<RevokedAccessToken>(entity =>
+        {
+            entity.HasKey(e => e.Jti).HasName("PK__RevokedA__C4D08C58C2AD3804");
+
+            entity.HasIndex(e => e.ExpiresAtUtc, "IX_RevokedAccessTokens_ExpiresAtUtc");
+
+            entity.Property(e => e.Jti).HasMaxLength(64);
+        });
+
         modelBuilder.Entity<Room>(entity =>
         {
             entity.HasIndex(e => new { e.CinemaId, e.RoomName }, "UQ_Rooms_Cinema_Name").IsUnique();
@@ -520,6 +531,8 @@ public partial class AppDbContext : DbContext
         {
             entity.HasIndex(e => e.BookingId, "IX_ShowtimeSeats_BookingId").HasFilter("([BookingId] IS NOT NULL)");
 
+            entity.HasIndex(e => new { e.HeldByUserId, e.ShowtimeId, e.Status }, "IX_ShowtimeSeats_HeldByUser");
+
             entity.HasIndex(e => e.HeldUntil, "IX_ShowtimeSeats_Held_HeldUntil").HasFilter("([Status]='Held')");
 
             entity.HasIndex(e => new { e.ShowtimeSeatId, e.ShowtimeId }, "UQ_ShowtimeSeats_Id_Showtime").IsUnique();
@@ -533,6 +546,10 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasDefaultValue("Available", "DF_ShowtimeSeats_Status");
+
+            entity.HasOne(d => d.HeldByUser).WithMany(p => p.ShowtimeSeats)
+                .HasForeignKey(d => d.HeldByUserId)
+                .HasConstraintName("FK_ShowtimeSeats_Users_HeldByUser");
 
             entity.HasOne(d => d.Seat).WithMany(p => p.ShowtimeSeats)
                 .HasForeignKey(d => d.SeatId)
