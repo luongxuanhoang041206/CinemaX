@@ -8,6 +8,7 @@
     <!-- Các project trong src/ là project độc lập. Loại trừ chúng khỏi default glob
          của project Web để tránh compile nhầm AssemblyInfo.cs trong src/*/obj. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);src\**</DefaultItemExcludes>
+	<UserSecretsId>BookingTicket-Development</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

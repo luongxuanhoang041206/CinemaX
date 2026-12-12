@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using BookingTicket.Application.Abstractions.Identity;
 using BookingTicket.Infrastructure.Identity;
 using ScaffoldedDbContext = BookingTicket.Infrastructure.Persistence.Scaffolded.AppDbContext;
-
+using BookingTicket.Application.Features.Admin.Bookings;
+using BookingTicket.Application.Features.Client.Bookings;
+using BookingTicket.Infrastructure.BackgroundJobs;
 namespace BookingTicket.Infrastructure;
 
 public static class DependencyInjection
@@ -25,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<ISeatRepository, SeatRepository>();
         services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
         services.AddScoped<IFnbRepository, FnbRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 
@@ -32,7 +35,9 @@ public static class DependencyInjection
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IEmailSender, EmailSender>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+
         services.AddHttpContextAccessor();
+        services.AddHostedService<ExpiredBookingCleanupService>();
         return services;
     }
 }

@@ -1,3 +1,4 @@
+using BookingTicket.Application.Features.Admin.Bookings;
 using BookingTicket.Application.Features.Admin.Cinemas;
 using BookingTicket.Application.Features.Admin.Fnb;
 using BookingTicket.Application.Features.Admin.Genres;
@@ -5,6 +6,7 @@ using BookingTicket.Application.Features.Admin.Movies;
 using BookingTicket.Application.Features.Admin.Rooms;
 using BookingTicket.Application.Features.Admin.Seats;
 using BookingTicket.Application.Features.Admin.Showtimes;
+using BookingTicket.Application.Features.Client.Bookings;
 using BookingTicket.Application.Features.Client.Cinemas;
 using BookingTicket.Application.Features.Client.Fnb;
 using BookingTicket.Application.Features.Client.Movies;
@@ -23,6 +25,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         // Admin handlers
+        services.AddScoped<AdminBookingHandler>();
         services.AddScoped<AdminMovieHandler>();
         services.AddScoped<AdminGenreHandler>();
         services.AddScoped<AdminCinemaHandler>();
@@ -32,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped<AdminFnbHandler>();
 
         // Client handlers
+        services.AddScoped<ClientBookingHandler>();
         services.AddScoped<ClientMovieHandler>();
         services.AddScoped<ClientShowtimeHandler>();
         services.AddScoped<ClientCinemaHandler>();
