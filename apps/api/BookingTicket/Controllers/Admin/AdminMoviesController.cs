@@ -1,9 +1,11 @@
 using BookingTicket.Application.Features.Admin.Movies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingTicket.Controllers.Admin;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin/movies")]
 public sealed class AdminMoviesController(AdminMovieHandler handler) : ControllerBase
 {

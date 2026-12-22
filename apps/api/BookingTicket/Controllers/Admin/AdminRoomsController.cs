@@ -1,9 +1,11 @@
 using BookingTicket.Application.Features.Admin.Rooms;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingTicket.Controllers.Admin;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin/rooms")]
 public sealed class AdminRoomsController(AdminRoomHandler handler) : ControllerBase
 {

@@ -1,9 +1,11 @@
 using BookingTicket.Application.Features.Admin.Fnb;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingTicket.Controllers.Admin;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin/fnb")]
 public sealed class AdminFnbController(AdminFnbHandler handler) : ControllerBase
 {

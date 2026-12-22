@@ -1,4 +1,6 @@
 ﻿using BookingTicket.Application.Features.Client.Bookings;
+using BookingTicket.Application.Features.Client.Tickets;
+using BookingTicket.Application.Abstractions.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,9 +9,17 @@ namespace BookingTicket.Controllers.Client;
 [ApiController]
 [Authorize]
 [Route("api/client")]
-public sealed class ClientBookingsController(ClientBookingHandler handler)
+public sealed class ClientBookingsController(ClientBookingHandler handler, ClientTicketHandler tickets, ICurrentUserService currentUser)
     : ControllerBase
 {
+    [HttpGet("/api/client/tickets/my")]
+    public async Task<IActionResult> MyTickets(CancellationToken ct) =>
+        currentUser.UserId is int id ? Ok(await tickets.MineAsync(id, ct)) : Unauthorized();
+
+    [HttpGet("bookings/{id:int}/tickets")]
+    public async Task<IActionResult> BookingTickets(int id, CancellationToken ct) =>
+        currentUser.UserId is int userId ? Ok(await tickets.BookingAsync(userId, id, ct)) : Unauthorized();
+
     [HttpPost("showtimes/{showtimeId:int}/hold-seats")]
     public async Task<IActionResult> HoldSeats(
         int showtimeId,

@@ -16,7 +16,8 @@ namespace BookingTicket.Application.Features.Client.Promotions
         decimal DiscountValue,
         string PromotionScope,
         decimal EligibleAmount,
-        decimal DiscountAmount);
+        decimal DiscountAmount,
+        decimal TotalAmount);
 
     public sealed record ApplyPromotionRequest(string Code);
 

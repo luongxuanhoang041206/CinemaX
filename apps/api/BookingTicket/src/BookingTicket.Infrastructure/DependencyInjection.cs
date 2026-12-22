@@ -28,7 +28,12 @@ public static class DependencyInjection
         services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
         services.AddScoped<IFnbRepository, FnbRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<IPromotionRepository, PromotionRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
+        services.AddScoped<IOperationsRepository, OperationsRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUserManagementRepository, UserManagementRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 
         services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();

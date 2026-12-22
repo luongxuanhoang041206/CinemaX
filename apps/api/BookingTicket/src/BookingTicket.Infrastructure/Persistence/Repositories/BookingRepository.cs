@@ -303,6 +303,14 @@ public sealed class BookingRepository(ScaffoldedDbContext db) : IBookingReposito
 
             ReleaseSeats(seats);
 
+            var redemption = await db.PromotionRedemptions.FirstOrDefaultAsync(
+                r => r.BookingId == bookingId && r.Status == "Reserved", ct);
+            if (redemption is not null)
+            {
+                redemption.Status = "Released";
+                redemption.ReleasedAt = DateTime.UtcNow;
+            }
+
             try
             {
                 await db.SaveChangesAsync(ct);
@@ -379,6 +387,14 @@ public sealed class BookingRepository(ScaffoldedDbContext db) : IBookingReposito
             }
 
             var ids = expired.Select(x => x.BookingId).ToArray();
+
+            var redemptions = await db.PromotionRedemptions
+                .Where(r => ids.Contains(r.BookingId) && r.Status == "Reserved").ToListAsync(ct);
+            foreach (var redemption in redemptions)
+            {
+                redemption.Status = "Released";
+                redemption.ReleasedAt = nowUtc;
+            }
 
             foreach (var booking in expired)
             {

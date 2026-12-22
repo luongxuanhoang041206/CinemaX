@@ -1,9 +1,11 @@
 using BookingTicket.Application.Features.Admin.Genres;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingTicket.Controllers.Admin;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin/genres")]
 public sealed class AdminGenresController(AdminGenreHandler handler) : ControllerBase
 {

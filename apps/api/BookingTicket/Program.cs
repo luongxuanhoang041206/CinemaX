@@ -72,6 +72,28 @@ builder.Services
                         context.HttpContext.RequestAborted))
                 {
                     context.Fail("Token đã bị thu hồi.");
+                    return;
+                }
+
+                var userIdText = context.Principal?
+                    .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(userIdText, out var userId))
+                {
+                    context.Fail("Token không hợp lệ.");
+                    return;
+                }
+
+                var users = context.HttpContext.RequestServices
+                    .GetRequiredService<IUserRepository>();
+
+                var user = await users.FindByIdAsync(
+                    userId,
+                    context.HttpContext.RequestAborted);
+
+                if (user is null || !user.IsActive)
+                {
+                    context.Fail("Tài khoản đã bị khóa hoặc không tồn tại.");
                 }
             }
         };

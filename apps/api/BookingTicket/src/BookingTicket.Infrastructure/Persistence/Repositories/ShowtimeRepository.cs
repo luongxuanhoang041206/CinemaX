@@ -11,7 +11,7 @@ namespace BookingTicket.Infrastructure.Persistence.Repositories;
 public sealed class ShowtimeRepository(ScaffoldedDbContext db) : IShowtimeRepository
 {
     public async Task<PageResult<ShowtimeDto>> AdminListAsync(
-        int? movieId, int? cinemaId, int? roomId, DateOnly? date,
+        int? movieId, int? cinemaId, int? roomId, DateOnly? date, string? status,
         int page, int pageSize, CancellationToken ct = default)
     {
         var query = db.Showtimes.AsNoTracking()
@@ -20,6 +20,7 @@ public sealed class ShowtimeRepository(ScaffoldedDbContext db) : IShowtimeReposi
         if (cinemaId.HasValue) query = query.Where(x => x.Room.CinemaId == cinemaId.Value);
         if (roomId.HasValue) query = query.Where(x => x.RoomId == roomId.Value);
         if (date.HasValue) query = query.Where(x => x.ShowDate == date.Value);
+        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
 
         var total = await query.CountAsync(ct);
         var rows = await query.OrderBy(x => x.ShowDate).ThenBy(x => x.StartTime)
@@ -164,6 +165,30 @@ public sealed class ShowtimeRepository(ScaffoldedDbContext db) : IShowtimeReposi
         db.Showtimes.Remove(showtime);
         await db.SaveChangesAsync(ct);
         return true;
+    }
+
+    public async Task<ShowtimeDto?> SetStatusAsync(int id, string status, CancellationToken ct = default)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+        var show = await db.Showtimes.Include(x => x.Movie).Include(x => x.Room)
+            .SingleOrDefaultAsync(x => x.ShowtimeId == id, ct);
+        if (show is null) return null;
+        if (show.Status == status) return ToDto(show);
+        if (show.Status != "Active" || status is not ("Cancelled" or "Finished"))
+            throw new AppConflictException("Không thể đổi trạng thái suất chiếu.");
+        if (status == "Cancelled" && await db.Bookings.AnyAsync(b => b.ShowtimeId == id, ct))
+            throw new AppConflictException("Suất chiếu đã có booking, cần xử lý booking trước khi hủy.");
+        if (status == "Finished")
+        {
+            var localNow = DateTime.UtcNow.AddHours(7);
+            var end = show.ShowDate.ToDateTime(show.EndTime);
+            if (end > localNow) throw new AppConflictException("Suất chiếu chưa kết thúc.");
+        }
+        show.Status = status;
+        show.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return ToDto(show);
     }
 
     public async Task<IReadOnlyList<ShowtimeDto>> ClientListAsync(

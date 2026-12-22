@@ -53,7 +53,7 @@ namespace BookingTicket.Application.Features.Admin.Promotions
         int Active,
         int Upcoming,
         int Expired,
-        int TotalUsed,
+        int TotalRedeemed,
         decimal TotalDiscountAmount);
 
     public sealed record PromotionDetail(
@@ -61,5 +61,11 @@ namespace BookingTicket.Application.Features.Admin.Promotions
         int TotalUsed,
         int Held,
         int? RemainingUses,
-        decimal TotalDiscountAmount);
+        decimal TotalDiscountAmount,
+        IReadOnlyList<PromotionHistoryItem> History);
+
+    public sealed record PromotionHistoryItem(
+        int RedemptionId, string? BookingCode, string UserName, string UserEmail,
+        string Status, decimal DiscountAmount, DateTime ReservedAt,
+        DateTime? RedeemedAt, DateTime? ReleasedAt);
 }

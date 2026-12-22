@@ -1,9 +1,11 @@
-﻿using BookingTicket.Application.Features.Admin.Seats;
+using BookingTicket.Application.Features.Admin.Seats;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingTicket.Controllers.Admin;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin")]
 public sealed class AdminSeatsController(AdminSeatHandler handler)
     : ControllerBase
