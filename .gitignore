@@ -66,6 +66,9 @@ TestResults/
 .env
 .env.*
 !.env.example
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
 appsettings.Local.json
 appsettings.*.local.json
 secrets.json
