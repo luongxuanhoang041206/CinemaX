@@ -7,7 +7,7 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    const apiBase = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5080";
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5247";
     return [
       {
         source: "/api/:path*",

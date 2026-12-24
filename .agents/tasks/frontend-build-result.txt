@@ -1,0 +1,29 @@
+# Frontend Build Result
+
+## Changes Made
+
+### FIX 4 — apps/fe/next.config.mjs
+- Changed the fallback API base URL from `http://localhost:5080` to `http://localhost:5247`
+  to match the backend's launchSettings.json port.
+
+### FIX 5 — apps/fe/src/lib/api.js
+- Removed two obsolete block patterns from `unavailableApiPatterns`:
+    - `/^\/api\/booking(\/|$)/`  — did not match any real backend route (`/api/client/bookings`)
+      and no frontend page called `/api/booking` without the `client/` prefix.
+    - `/^\/api\/tickets(\/|$)/`  — same reasoning; real route is `/api/client/tickets`.
+- Kept the following patterns:
+    - `/^\/api\/movies\/\d+\/(cinemas|showtimes)(\/|$)/`
+      — Verified: `ClientMoviesController` has no `GET /api/movies/{id}/showtimes` or
+        `/api/movies/{id}/cinemas` route, so this block is correct.
+    - `/^\/api\/payment(\/|$)/`  — SePay payment not yet implemented; keep blocked per instructions.
+
+### Why no other route fixes were needed
+- All client showtimes, bookings, and tickets calls in the FE source already use the
+  correct `/api/client/...` prefix, which was never blocked.
+- No FE page calls `/api/booking` or `/api/tickets` (the now-removed patterns).
+
+## Build Result
+
+Command : npm run build (d:\CinemaX\apps\fe)
+Result  : PASS — 0 errors, 0 type errors
+Pages   : 31 static/dynamic routes compiled and generated successfully.

@@ -12,8 +12,6 @@ export class ApiUnavailableError extends Error {
 
 const unavailableApiPatterns = [
   /^\/api\/movies\/\d+\/(cinemas|showtimes)(\/|$)/,
-  /^\/api\/booking(\/|$)/,
-  /^\/api\/tickets(\/|$)/,
   /^\/api\/payment(\/|$)/,
 ];
 
