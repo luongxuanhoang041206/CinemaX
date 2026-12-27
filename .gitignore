@@ -114,6 +114,8 @@ pnpm-debug.log*
 __pycache__/
 *.pyc
 .kiro/
+.build-check-*/
+_temp_*/
 
 # ============================================================
 # Hệ điều hành / file tạm
