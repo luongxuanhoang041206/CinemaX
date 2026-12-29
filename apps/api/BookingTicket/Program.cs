@@ -18,6 +18,26 @@ using ScaffoldedDbContext = BookingTicket.Infrastructure.Persistence.Scaffolded.
 
 var builder = WebApplication.CreateBuilder(args);
 
+const string jwtSigningKeySecretPath = "/run/secrets/jwt_signing_key";
+
+if (File.Exists(jwtSigningKeySecretPath))
+{
+    var secretSigningKey = File.ReadAllText(jwtSigningKeySecretPath).Trim();
+
+    if (secretSigningKey.Length < 32)
+    {
+        throw new InvalidOperationException(
+            "JWT signing key secret must contain at least 32 characters.");
+    }
+
+    builder.Configuration["Jwt:SigningKey"] = secretSigningKey;
+}
+else if (builder.Environment.IsProduction())
+{
+    throw new InvalidOperationException(
+        "Required JWT signing key secret is missing.");
+}
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
@@ -29,7 +49,21 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var jwt = builder.Configuration.GetSection("Jwt");
-var signingKey = Encoding.UTF8.GetBytes(jwt["SigningKey"]!);
+var configuredSigningKey = jwt["SigningKey"];
+
+if (string.IsNullOrWhiteSpace(configuredSigningKey))
+{
+    throw new InvalidOperationException(
+        "JWT signing key is not configured.");
+}
+
+if (configuredSigningKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JWT signing key must contain at least 32 characters.");
+}
+
+var signingKey = Encoding.UTF8.GetBytes(configuredSigningKey);
 
 builder.Services.AddHttpContextAccessor();
 

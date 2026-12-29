@@ -17,8 +17,16 @@ public sealed class JwtTokenService(IConfiguration configuration) : ITokenServic
         var section = configuration.GetSection("Jwt");
         var issuer = section["Issuer"]!;
         var audience = section["Audience"]!;
+        var configuredSigningKey = section["SigningKey"];
+
+        if (string.IsNullOrWhiteSpace(configuredSigningKey))
+        {
+            throw new InvalidOperationException(
+                "JWT signing key is not configured.");
+        }
+
         var key = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(section["SigningKey"]!));
+            Encoding.UTF8.GetBytes(configuredSigningKey));
         var expiresAt = DateTime.UtcNow.AddMinutes(
             int.Parse(section["AccessTokenMinutes"] ?? "30"));
 
