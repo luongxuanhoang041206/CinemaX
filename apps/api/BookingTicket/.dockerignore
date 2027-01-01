@@ -19,3 +19,7 @@ appsettings*.json
 *.key
 
 Dockerfile*
+secrets/
+**/secrets/
+**/*secret*
+**/*credential*

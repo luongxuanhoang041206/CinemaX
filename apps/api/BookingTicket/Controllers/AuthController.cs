@@ -22,6 +22,7 @@ public sealed class AuthController(
     GetMeHandler getMe) : ControllerBase
 {
     [AllowAnonymous]
+    [EnableRateLimiting("anonymous")]
     [HttpPost("register")]
     public async Task<IActionResult> Register(
         RegisterCommand command, CancellationToken ct)
@@ -76,6 +77,7 @@ public sealed class AuthController(
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("anonymous")]
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword(
         ForgotPasswordCommand command, CancellationToken ct)
@@ -85,6 +87,7 @@ public sealed class AuthController(
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("anonymous")]
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword(
         ResetPasswordCommand command, CancellationToken ct)

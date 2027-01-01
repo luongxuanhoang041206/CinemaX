@@ -56,8 +56,11 @@ export const api = {
       if (!response.ok) {
         if (response.status === 401) {
           if (typeof window !== "undefined") {
-            window.localStorage.removeItem("cinemax.accessToken");
-            window.dispatchEvent(new Event("auth:logout"));
+            const requestPath = normalizedPath(path);
+            if (requestPath !== "/api/auth/login") {
+              window.localStorage.removeItem("cinemax.accessToken");
+              window.dispatchEvent(new Event("auth:logout"));
+            }
           }
           throw new Error("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.");
         }

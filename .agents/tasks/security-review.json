@@ -1,0 +1,30 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "label": "Rate limiter after HTTPS redirect",
+      "file": "apps/api/BookingTicket/Program.cs",
+      "detail": "UseRateLimiter() is called after UseHttpsRedirection(). HTTP requests to /api/auth/login are redirected before the limiter counts them. Move app.UseRateLimiter() before app.UseHttpsRedirection()."
+    },
+    {
+      "id": 2,
+      "label": "Login 401 triggers logout event",
+      "file": "apps/fe/src/lib/api.js",
+      "detail": "The 401 branch dispatches auth:logout unconditionally. A failed login attempt returns 401, which clears any valid session in the same tab. Gate the dispatch: skip the event when path === '/api/auth/login'."
+    },
+    {
+      "id": 3,
+      "label": "Register, ForgotPassword, ResetPassword not rate-limited",
+      "file": "apps/api/BookingTicket/Controllers/AuthController.cs",
+      "detail": "Only Login carries [EnableRateLimiting]. Register, ForgotPassword, and ResetPassword are [AllowAnonymous] with no limiter, leaving them open to account-creation spam and email enumeration. Add a fixed-window limiter and apply it to these three actions."
+    },
+    {
+      "id": 4,
+      "label": "Admin guard is client-only",
+      "file": "apps/fe/src/app/admin/layout.jsx",
+      "detail": "No middleware.ts backs the admin route. The server delivers full HTML for /admin/* before the JS guard fires. Add a Next.js middleware.ts at apps/fe/src/middleware.ts that checks the auth token server-side before serving any /admin route."
+    }
+  ],
+  "reviewDoc": "D:\\CinemaX\\.agents\\tasks\\security-review.md"
+}

@@ -76,7 +76,7 @@ secrets.json
 *.pfx
 *.key
 *.pem
-
+note.md
 # Override local của Docker (giữ lại docker-compose.yml / .prod.yml)
 docker-compose.override.yml
 docker-compose.*.local.yml

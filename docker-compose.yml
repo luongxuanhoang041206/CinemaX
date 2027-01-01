@@ -8,6 +8,7 @@ services:
       - ./apps/api/BookingTicket/.env.docker
     secrets:
       - jwt_signing_key
+      - db_password
     expose:
       - "8080"
     volumes:
@@ -23,6 +24,11 @@ services:
   frontend:
     container_name: cinemax-frontend
     image: cinemax-frontend:latest
+    build:
+      context: ./apps/fe
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE: http://api:8080
     ports:
       - "3000:3000"
     depends_on:
@@ -35,4 +41,6 @@ volumes:
 
 secrets:
   jwt_signing_key:
-    file: ./secrets/jwt_signing_key.txt
+    file: ${HOME}/.cinemax-secrets/jwt_signing_key.txt
+  db_password:
+    file: ${HOME}/.cinemax-secrets/db_password.txt

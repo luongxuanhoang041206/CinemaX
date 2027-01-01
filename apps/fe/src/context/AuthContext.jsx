@@ -6,6 +6,15 @@ import toast from "react-hot-toast";
 
 const AuthContext = createContext(null);
 const ACCESS_TOKEN_KEY = "cinemax.accessToken";
+const AUTH_INDICATOR_COOKIE = "cinemax.isLoggedIn";
+
+function setAuthCookie() {
+  document.cookie = `${AUTH_INDICATOR_COOKIE}=1; path=/; SameSite=Strict`;
+}
+
+function clearAuthCookie() {
+  document.cookie = `${AUTH_INDICATOR_COOKIE}=; path=/; SameSite=Strict; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -31,6 +40,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const handleLogout = () => {
       setUser(null);
+      clearAuthCookie();
       if (typeof window !== "undefined") {
         window.location.href = "/";
       }
@@ -58,6 +68,7 @@ export function AuthProvider({ children }) {
       const res = await api.post("/api/auth/login", { email, password });
       if (!res?.accessToken || !res?.user) throw new Error("API đăng nhập trả về dữ liệu không hợp lệ.");
       window.localStorage.setItem(ACCESS_TOKEN_KEY, res.accessToken);
+      setAuthCookie();
       setUser(res.user);
       toast.success("Đăng nhập thành công!");
       closeAuthModal();
@@ -84,10 +95,12 @@ export function AuthProvider({ children }) {
     try {
       await api.post("/api/auth/logout", {});
       window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+      clearAuthCookie();
       setUser(null);
       toast.success("Đã đăng xuất thành công.");
     } catch {
       window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+      clearAuthCookie();
       setUser(null);
     }
   };
