@@ -67,6 +67,7 @@ TestResults/
 .env.*
 .env.docker
 !.env.example
+!.env.docker.example
 appsettings.json
 appsettings.*.json
 !appsettings.example.json
