@@ -54,6 +54,13 @@ export const api = {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
+        if (response.status === 401) {
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem("cinemax.accessToken");
+            window.dispatchEvent(new Event("auth:logout"));
+          }
+          throw new Error("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.");
+        }
         const validationErrors = data?.errors && Object.values(data.errors).flat().filter(Boolean).join(" ");
         const errorMessage = data?.message || validationErrors || data?.title || `Lỗi yêu cầu: ${response.status} ${response.statusText}`;
         throw new Error(errorMessage);

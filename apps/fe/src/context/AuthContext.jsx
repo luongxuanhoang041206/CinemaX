@@ -28,6 +28,17 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, []);
 
+  useEffect(() => {
+    const handleLogout = () => {
+      setUser(null);
+      if (typeof window !== "undefined") {
+        window.location.href = "/";
+      }
+    };
+    window.addEventListener("auth:logout", handleLogout);
+    return () => window.removeEventListener("auth:logout", handleLogout);
+  }, []);
+
   const openLogin = () => {
     setAuthModalMode("login");
     setIsAuthModalOpen(true);

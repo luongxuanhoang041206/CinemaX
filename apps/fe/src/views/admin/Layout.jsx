@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AdminNavBar } from "../../components/admin/AdminNavBar";
 import { AdminSideBar } from "../../components/admin/AdminSidebar";
 import { AdminConfirmDialogProvider } from "../../components/admin/AdminConfirmDialog";
+import { useAuth } from "../../context/AuthContext";
 
 const sidebarStorageKey = "admin-sidebar-open";
 
@@ -15,8 +17,16 @@ function readSidebarOpen() {
 }
 
 export function Layout({ children }) {
+  const { user, isAdmin, loading } = useAuth();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
   const menuButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!loading && (!user || !isAdmin)) {
+      router.replace("/");
+    }
+  }, [user, isAdmin, loading, router]);
 
   useEffect(() => {
     window.localStorage.setItem(sidebarStorageKey, String(sidebarOpen));
@@ -70,7 +80,7 @@ export function Layout({ children }) {
     };
   }, [sidebarOpen]);
 
-  return (
+  return (loading || !user || !isAdmin) ? null : (
     <AdminConfirmDialogProvider>
       <div className="admin-shell">
         <AdminNavBar
