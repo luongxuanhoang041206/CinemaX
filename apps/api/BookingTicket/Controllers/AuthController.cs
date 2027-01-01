@@ -6,6 +6,7 @@ using BookingTicket.Application.Features.Shared.Authentication.Commands.ResetPas
 using BookingTicket.Application.Features.Shared.Authentication.Queries.GetMe;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 
@@ -30,6 +31,7 @@ public sealed class AuthController(
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginCommand command, CancellationToken ct)
     {

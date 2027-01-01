@@ -10,7 +10,7 @@ using BookingTicket.Application.Features.Admin.Bookings;
 using BookingTicket.Application.Features.Client.Bookings;
 using BookingTicket.Infrastructure.BackgroundJobs;
 namespace BookingTicket.Infrastructure;
-
+// DB duoc cau hinh trong nay
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
@@ -35,7 +35,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserManagementRepository, UserManagementRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
-        services.AddSingleton<IRevokedTokenRepository, InMemoryRevokedTokenRepository>();
+        services.AddScoped<IRevokedTokenRepository, DbRevokedTokenRepository>();
 
         services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();
@@ -44,6 +44,7 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
         services.AddHostedService<ExpiredBookingCleanupService>();
+        services.AddHostedService<ExpiredRevokedTokenCleanupService>();
         return services;
     }
 }
